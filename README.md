@@ -16,6 +16,8 @@ detection → alerts & incidents → investigation & reports.
 | [docs/DEMO.md](docs/DEMO.md) | step-by-step defense demonstration scenario |
 | [docs/modules/](docs/modules/) | per-module learning notes (in Kazakh) |
 
+![Dashboard](docs/screenshots/dashboard.png)
+
 ## Features
 
 - **Auth & RBAC** – argon2id passwords, JWT, roles `admin` / `analyst` / `viewer`, account lockout, audit log
