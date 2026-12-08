@@ -35,6 +35,18 @@ class Settings(BaseSettings):
     off_hours_start: int = Field(0, ge=0, le=23)
     off_hours_end: int = Field(6, ge=0, le=24)
 
+    # Single-container deployment: serve the built React app from this directory (empty = API only)
+    static_dir: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        """Hosting providers give postgres:// or postgresql:// URLs; SQLAlchemy needs the psycopg driver."""
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     @field_validator("jwt_secret_key")
     @classmethod
     def _reject_weak_secret(cls, v: str) -> str:

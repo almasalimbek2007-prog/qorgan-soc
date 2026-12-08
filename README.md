@@ -43,6 +43,20 @@ docker compose exec backend python -m app.cli seed-demo                         
 
 Open **http://127.0.0.1:8080** (UI) · API docs: http://127.0.0.1:8000/api/docs
 
+### Deploy online (Render.com, free tier)
+
+1. https://dashboard.render.com → **New → Blueprint** → connect GitHub → select this repository.
+2. Render reads `render.yaml`: one Docker web service (React UI + API) + a PostgreSQL database.
+   Secrets (`JWT_SECRET_KEY`, `INGEST_API_KEY`) are generated automatically.
+3. Enter **ADMIN_PASSWORD** when asked (12+ chars, upper, lower, digit, symbol) → **Apply**.
+4. After the build (~5 min) open `https://qorgan-soc-XXXX.onrender.com` and log in as `admin`.
+   Demo data is loaded on first start (`SEED_DEMO=true`).
+
+The root `Dockerfile` is the same single-container image for any other host
+(`docker build -t qorgan . && docker run -e DATABASE_URL=... -e JWT_SECRET_KEY=... -p 8000:8000 qorgan`).
+Note: the free Render instance sleeps after inactivity (first request takes ~1 min) and the free
+database expires after a limited time — fine for a demo, not for production.
+
 ### Isolated attack lab
 
 ```bash

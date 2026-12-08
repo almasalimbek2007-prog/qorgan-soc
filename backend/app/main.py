@@ -1,12 +1,18 @@
 import logging
+from pathlib import Path
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import alerts, analytics, audit, auth, events, health, incidents, ingest, users, watchlist
 from app.core.config import get_settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+SPA_CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
+           "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 
 def create_app() -> FastAPI:
@@ -32,6 +38,8 @@ def create_app() -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
+        if not request.url.path.startswith("/api/"):
+            response.headers["Content-Security-Policy"] = SPA_CSP
         return response
 
     api = APIRouter(prefix="/api/v1")
@@ -40,6 +48,21 @@ def create_app() -> FastAPI:
     for module in (users, ingest, events, alerts, incidents, analytics, watchlist, audit):
         api.include_router(module.router)
     app.include_router(api)
+
+    static = Path(settings.static_dir) if settings.static_dir else None
+    if static and (static / "index.html").is_file():
+        root = static.resolve()
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str) -> FileResponse:
+            """Serve the React build; unknown paths fall back to index.html (client-side routing)."""
+            if path.startswith("api/"):
+                raise HTTPException(404)
+            file = (root / path).resolve()
+            if path and file.is_file() and file.is_relative_to(root):  # blocks ../ traversal
+                return FileResponse(file)
+            return FileResponse(root / "index.html")
+
     return app
 
 
