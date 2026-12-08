@@ -1,10 +1,13 @@
 from collections.abc import Callable
 
 import jwt
-from fastapi import Depends, HTTPException, status
+import hmac
+
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models.user import User, UserRole
@@ -50,3 +53,20 @@ def require_roles(*roles: UserRole) -> Callable[[User], User]:
 require_admin = require_roles(UserRole.admin)
 require_analyst = require_roles(UserRole.admin, UserRole.analyst)
 require_viewer = require_roles(UserRole.admin, UserRole.analyst, UserRole.viewer)
+
+
+def require_ingest_auth(
+    x_api_key: str | None = Header(default=None),
+    creds: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Collectors use X-API-Key; analysts/admins may also ingest with their JWT."""
+    key = get_settings().ingest_api_key
+    if x_api_key is not None:
+        if key and hmac.compare_digest(x_api_key.encode(), key.encode()):
+            return None
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid API key")
+    user = get_current_user(creds, db)
+    if user.role not in (UserRole.admin, UserRole.analyst):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Insufficient permissions")
+    return user

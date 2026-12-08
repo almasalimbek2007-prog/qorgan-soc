@@ -20,11 +20,33 @@ class Settings(BaseSettings):
     lockout_minutes: int = Field(15, ge=1, le=24 * 60)
     cors_origins: str = "http://localhost:5173"
 
+    # Log ingestion: collectors / Wazuh integration authenticate with this key (X-API-Key).
+    # Empty = key-based ingestion disabled (only logged-in analysts can ingest).
+    ingest_api_key: str = Field("", max_length=256)
+
+    # Detection engine thresholds
+    timezone: str = "Asia/Almaty"
+    brute_force_threshold: int = Field(10, ge=2)
+    brute_force_window_minutes: int = Field(5, ge=1)
+    spray_user_threshold: int = Field(5, ge=2)
+    spray_window_minutes: int = Field(10, ge=1)
+    account_targeted_threshold: int = Field(5, ge=2)
+    compromise_failure_threshold: int = Field(5, ge=1)
+    off_hours_start: int = Field(0, ge=0, le=23)
+    off_hours_end: int = Field(6, ge=0, le=24)
+
     @field_validator("jwt_secret_key")
     @classmethod
     def _reject_weak_secret(cls, v: str) -> str:
-        if v.strip().lower() in _WEAK_SECRETS:
+        if v.strip().lower() in _WEAK_SECRETS or v.startswith("replace-with"):
             raise ValueError("JWT_SECRET_KEY is a placeholder; generate a random secret")
+        return v
+
+    @field_validator("ingest_api_key")
+    @classmethod
+    def _ingest_key_strength(cls, v: str) -> str:
+        if v and (len(v) < 32 or v.startswith("replace-with")):
+            raise ValueError("INGEST_API_KEY must be empty or at least 32 characters")
         return v
 
     @property

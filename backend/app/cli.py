@@ -1,6 +1,7 @@
 """Bootstrap helper: create the first admin account.
 
 Usage:  python -m app.cli create-admin <username> <email>
+        python -m app.cli seed-demo            (load sample-data/ demo events)
 The password is read from ADMIN_PASSWORD env var or asked interactively (never a CLI arg,
 so it does not end up in shell history).
 """
@@ -17,6 +18,12 @@ from app.services.user_service import UserAlreadyExistsError, create_user
 
 
 def main(argv: list[str]) -> int:
+    if argv[1:] == ["seed-demo"]:
+        from app.services.seed import seed_demo
+
+        with SessionLocal() as db:
+            print("Demo data:", seed_demo(db).model_dump())
+        return 0
     if len(argv) != 4 or argv[1] != "create-admin":
         print(__doc__)
         return 2

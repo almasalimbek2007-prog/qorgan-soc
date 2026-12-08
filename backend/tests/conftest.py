@@ -49,7 +49,7 @@ def _schema():
 def _clean_tables():
     yield
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE users RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE users, security_events, alerts, alert_events, incidents, incident_notes, ip_watchlist, audit_log RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture
@@ -78,6 +78,11 @@ def login(client):
     def _login(username: str, password: str = PASSWORD) -> dict[str, str]:
         r = client.post("/api/v1/auth/login", json={"username": username, "password": password})
         assert r.status_code == 200, r.text
+        # The platform records its own logins as security events; remove them so each test
+        # only sees the events it ingests (covered separately in test_detection).
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM alerts WHERE host = 'qorgan-soc'"))
+            conn.execute(text("DELETE FROM security_events WHERE source = 'qorgan-auth'"))
         return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
     return _login

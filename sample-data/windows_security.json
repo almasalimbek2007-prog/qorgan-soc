@@ -1,0 +1,417 @@
+[
+ {
+  "System": {
+   "EventID": 4624,
+   "Computer": "WS-07.corp.lab",
+   "EventRecordID": 100001,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T06:30:00+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "aliya",
+   "TargetDomainName": "CORP",
+   "IpAddress": "10.10.20.15",
+   "LogonType": 3,
+   "WorkstationName": "PC-0"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4624,
+   "Computer": "WS-07.corp.lab",
+   "EventRecordID": 100002,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T06:37:00+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "nurlan",
+   "TargetDomainName": "CORP",
+   "IpAddress": "10.10.20.16",
+   "LogonType": 3,
+   "WorkstationName": "PC-1"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4624,
+   "Computer": "WS-07.corp.lab",
+   "EventRecordID": 100003,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T06:44:00+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "dana",
+   "TargetDomainName": "CORP",
+   "IpAddress": "10.10.20.19",
+   "LogonType": 3,
+   "WorkstationName": "PC-2"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100004,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:09+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100005,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:17+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100006,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:22+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100007,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:25+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100008,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:30+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100009,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:36+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100010,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:40+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100011,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:46+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100012,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:49+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100013,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:30:57+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100014,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:31:05+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100015,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:31:10+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100016,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:31:17+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100017,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:31:26+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4625,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100018,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:31:30+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrator",
+   "TargetDomainName": "CORP",
+   "IpAddress": "192.0.2.77",
+   "LogonType": 10,
+   "Status": "0xC000006D",
+   "SubStatus": "0xC000006A",
+   "WorkstationName": "KALI"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4720,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100019,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:40:00+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "svc_backup",
+   "SubjectUserName": "Administrator"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4732,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100020,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:40:20+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "TargetUserName": "Administrators",
+   "MemberName": "CN=svc_backup,CN=Users,DC=corp,DC=lab",
+   "SubjectUserName": "Administrator"
+  }
+ },
+ {
+  "System": {
+   "EventID": 4688,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100021,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:41:00+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "SubjectUserName": "Administrator",
+   "NewProcessName": "C:\\Windows\\System32\\wevtutil.exe",
+   "CommandLine": "wevtutil cl Security"
+  }
+ },
+ {
+  "System": {
+   "EventID": 1102,
+   "Computer": "DC-01.corp.lab",
+   "EventRecordID": 100022,
+   "TimeCreated": {
+    "SystemTime": "2026-12-01T11:41:05+00:00"
+   },
+   "Channel": "Security"
+  },
+  "EventData": {
+   "SubjectUserName": "Administrator"
+  }
+ }
+]
