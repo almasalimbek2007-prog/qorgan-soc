@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import type { AuditEntry, Role, User } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBox, Loading } from '../components/States'
+import { TelegramSettings } from '../components/TelegramSettings'
 import { useApi } from '../hooks/useApi'
 import { fmtDate } from '../utils/format'
 
@@ -42,6 +43,7 @@ export function AdminPage() {
         <div className="filter-actions"><button className="btn primary" type="submit">Пайдаланушы қосу / Add user</button></div>
       </form>
       {err && <ErrorBox message={err} />}
+      <TelegramSettings />
       <div className="panel">
         <h2>Пайдаланушылар <small>Users</small></h2>
         {users.loading && !users.data && <Loading />}

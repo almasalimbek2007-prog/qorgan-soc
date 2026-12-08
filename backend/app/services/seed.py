@@ -51,4 +51,4 @@ def seed_demo(db: Session, sample_dir: Path = DEFAULT_DIR, now: datetime | None 
     db.commit()
     events = load_sample_events(sample_dir)
     shift_to_recent(events, now)
-    return store_events(db, events, len(events))
+    return store_events(db, events, len(events), notify=False)  # demo data: no Telegram flood

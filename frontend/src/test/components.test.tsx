@@ -51,3 +51,13 @@ describe('LoginPage', () => {
     expect(screen.getByLabelText(/password/i)).toHaveValue('')
   })
 })
+
+describe('TelegramSettings', () => {
+  it('explains missing bot token', async () => {
+    const { TelegramSettings } = await import('../components/TelegramSettings')
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(
+      { token_configured: false, enabled: false, chat_id: null, min_severity: 'high', public_url: '' }), { status: 200 }))
+    render(<TelegramSettings />)
+    expect(await screen.findByText('TELEGRAM_BOT_TOKEN')).toBeInTheDocument()
+  })
+})

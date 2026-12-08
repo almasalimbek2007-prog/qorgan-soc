@@ -29,6 +29,10 @@ services:
         value: production
       - key: TIMEZONE
         value: Asia/Almaty
+      - key: TELEGRAM_BOT_TOKEN   # optional, from @BotFather
+        sync: false
+      - key: PUBLIC_URL           # e.g. https://qorgan-soc.onrender.com (links in Telegram alerts)
+        sync: false
 
 databases:
   - name: qorgan-db

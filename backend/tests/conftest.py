@@ -49,7 +49,7 @@ def _schema():
 def _clean_tables():
     yield
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE users, security_events, alerts, alert_events, incidents, incident_notes, ip_watchlist, audit_log RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE users, security_events, alerts, alert_events, incidents, incident_notes, ip_watchlist, audit_log, notification_settings RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture

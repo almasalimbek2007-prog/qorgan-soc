@@ -30,6 +30,8 @@ detection → alerts & incidents → investigation & reports.
 - **Search** – events and alerts by text, host, user, IP/CIDR, OS, type, severity, time range
 - **IP investigation** – risk score, timeline, targeted accounts, hosts, related alerts, watchlist
 - **Reports** – JSON, CSV (formula-injection safe), printable HTML → PDF, with recommendations
+- **Telegram notifications** – one batched message per detection run for alerts at/above a chosen
+  severity (default High), configured by admins in the UI; bot token kept only in the environment
 - **Responsive UI** – dark SOC dashboard, works on phones (collapsible menu)
 
 ## Quick start (Docker)

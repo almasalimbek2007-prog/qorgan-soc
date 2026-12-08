@@ -5,7 +5,8 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import alerts, analytics, audit, auth, events, health, incidents, ingest, users, watchlist
+from app.api.routes import (alerts, analytics, audit, auth, events, health, incidents, ingest, notifications, users,
+                            watchlist)
 from app.core.config import get_settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -28,7 +29,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -45,7 +46,7 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix="/api/v1")
     api.include_router(health.router)
     api.include_router(auth.router)
-    for module in (users, ingest, events, alerts, incidents, analytics, watchlist, audit):
+    for module in (users, ingest, events, alerts, incidents, analytics, watchlist, audit, notifications):
         api.include_router(module.router)
     app.include_router(api)
 

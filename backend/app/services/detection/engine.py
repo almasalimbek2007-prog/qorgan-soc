@@ -180,6 +180,7 @@ def _upsert_alert(db: Session, f: Finding, ev: SecurityEvent) -> tuple[Alert, bo
         if f.severity.rank > existing.severity.rank:  # escalation: e.g. failed attempt -> successful login
             existing.severity = f.severity
             existing.title = f.title[:255]
+            existing._escalated = True  # transient flag for notifications (not a DB column)
         existing.description = f.description
         return existing, False
     events = [ev]
@@ -196,8 +197,10 @@ def _upsert_alert(db: Session, f: Finding, ev: SecurityEvent) -> tuple[Alert, bo
     return alert, True
 
 
-def run_detection(db: Session, events: list[SecurityEvent], settings: Settings | None = None) -> list[Alert]:
-    """Evaluate events (oldest first). Returns newly created alerts. Caller commits."""
+def run_detection(db: Session, events: list[SecurityEvent], settings: Settings | None = None,
+                  escalated: list[Alert] | None = None) -> list[Alert]:
+    """Evaluate events (oldest first). Returns newly created alerts; existing alerts whose severity
+    went up are appended to `escalated` (used for notifications). Caller commits."""
     s = settings or get_settings()
     created: list[Alert] = []
     for ev in sorted(events, key=lambda e: (e.timestamp, e.id)):
@@ -205,6 +208,9 @@ def run_detection(db: Session, events: list[SecurityEvent], settings: Settings |
             alert, is_new = _upsert_alert(db, finding, ev)
             if is_new:
                 created.append(alert)
+            elif (escalated is not None and getattr(alert, "_escalated", False)
+                  and alert not in escalated and alert not in created):
+                escalated.append(alert)
     return created
 
 

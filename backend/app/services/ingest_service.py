@@ -14,13 +14,14 @@ from app.parsers.wazuh import parse_wazuh_alert
 from app.parsers.windows import parse_windows_event
 from app.schemas.event import EventIn, IngestResult
 from app.services.detection import run_detection
+from app.services.notify import notify_alerts
 from app.services.severity import classify_event
 
 log = logging.getLogger("qorgan.ingest")
 
 
-def store_events(db: Session, events: Iterable[NormalizedEvent], received: int, run_rules: bool = True
-                 ) -> IngestResult:
+def store_events(db: Session, events: Iterable[NormalizedEvent], received: int, run_rules: bool = True,
+                 notify: bool = True) -> IngestResult:
     events = list(events)
     stored: list[SecurityEvent] = []
     duplicates = 0
@@ -46,8 +47,14 @@ def store_events(db: Session, events: Iterable[NormalizedEvent], received: int, 
             db.flush()
             stored.append(obj)
 
-    alerts = run_detection(db, stored) if run_rules else []
+    escalated: list = []
+    alerts = run_detection(db, stored, escalated=escalated) if run_rules else []
     db.commit()
+    if notify and (alerts or escalated):
+        try:
+            notify_alerts(db, alerts, escalated)
+        except Exception:  # notifications must never break ingestion
+            log.exception("notification step failed")
     result = IngestResult(received=received, stored=len(stored), duplicates=duplicates,
                           unparsed=received - len(events), alerts_created=len(alerts))
     log.info("ingest: %s", result.model_dump())

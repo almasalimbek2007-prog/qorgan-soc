@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     off_hours_start: int = Field(0, ge=0, le=23)
     off_hours_end: int = Field(6, ge=0, le=24)
 
+    # Telegram alert notifications. The token is a secret: set it only as an environment variable.
+    telegram_bot_token: str = Field("", max_length=128)
+    # Public base URL used for links in notifications, e.g. https://qorgan-soc.onrender.com
+    public_url: str = Field("", max_length=255)
+
     # Single-container deployment: serve the built React app from this directory (empty = API only)
     static_dir: str = ""
 
