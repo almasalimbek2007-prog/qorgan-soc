@@ -12,4 +12,6 @@ USER qorgan
 
 EXPOSE 8000
 # Apply migrations, then start the API
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Trust X-Forwarded-For only from the Docker network (nginx); see FORWARDED_ALLOW_IPS in .env.example
+ENV FORWARDED_ALLOW_IPS=172.16.0.0/12
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"]

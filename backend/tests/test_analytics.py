@@ -41,6 +41,7 @@ def test_ip_investigation(client, make_user, login):
     assert r["risk_level"] == "critical" and r["risk_score"] >= 70
     assert {a["rule"] for a in r["alerts"]} >= {"BRUTE_FORCE", "BRUTE_FORCE_SUCCESS"}
     assert client.get("/api/v1/investigate/ip/10.0.0.8", headers=h).json()["scope"] == "private"
+    assert client.get("/api/v1/investigate/ip/203.0.113.50", headers=h).json()["scope"].startswith("documentation")
     assert client.get("/api/v1/investigate/ip/not-an-ip", headers=h).status_code == 422
 
 

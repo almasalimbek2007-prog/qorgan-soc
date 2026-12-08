@@ -11,6 +11,7 @@ from app.models.event import SecurityEvent as E
 from app.models.incident import Incident
 from app.models.watchlist import WatchlistEntry
 from app.schemas.alert import AlertOut
+from app.services.detection.engine import is_internal
 from app.schemas.event import EventOut
 from app.schemas.misc import CountItem, DashboardSummary, IpInvestigation, SecurityReport, TimeBucket
 
@@ -28,10 +29,20 @@ def _group(db: Session, col, *where, model=E) -> dict[str, int]:
     return {(k.value if hasattr(k, "value") else str(k)): c for k, c in rows}
 
 
+DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "2001:db8::/32")]
+
+
 def _ip_scope(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> str:
-    for attr in ("is_loopback", "is_private", "is_multicast", "is_link_local", "is_reserved"):
+    """Human classification. Python's is_private also covers TEST-NET ranges, so check those first."""
+    if any(ip in n for n in DOC_NETS if n.version == ip.version):
+        return "documentation (TEST-NET, simulates internet)"
+    if ip.is_loopback:
+        return "loopback"
+    if is_internal(str(ip)):
+        return "private"
+    for attr in ("is_multicast", "is_link_local", "is_reserved"):
         if getattr(ip, attr):
-            return attr.removeprefix("is_")
+            return attr.removeprefix("is_").replace("_", "-")
     return "public" if ip.is_global else "special"
 
 

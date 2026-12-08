@@ -85,8 +85,12 @@ def test_new_external_source(client, db, make_user, login):
 def test_watchlist_cidr(client, db, make_user, login):
     db.add(WatchlistEntry(network="192.0.2.0/24", reason="test intel"))
     db.commit()
-    _ingest(client, _h(make_user, login), [ev("login_success", 0, ip="192.0.2.33", user="aliya")])
-    assert _rules(db)["WATCHLIST_IP"].severity.value == "high"
+    h = _h(make_user, login)
+    _ingest(client, h, [ev("login_failure", 0, ip="192.0.2.33", user="aliya")])
+    assert _rules(db)["WATCHLIST_IP"].severity.value == "medium"
+    _ingest(client, h, [ev("login_success", 1, ip="192.0.2.33", user="aliya")])
+    a = _rules(db)["WATCHLIST_IP"]  # same alert escalated
+    assert a.severity.value == "high" and a.title.startswith("Login from") and a.event_count == 2
 
 
 def test_static_rules(client, db, make_user, login):

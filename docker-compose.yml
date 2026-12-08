@@ -1,5 +1,8 @@
-# QORǴAN SOC — development stack.
-# Usage: cp .env.example .env  (edit secrets)  &&  docker compose up --build
+# QORǴAN SOC
+#   cp .env.example .env   (edit every secret)
+#   docker compose up --build -d                       -> db + backend + frontend (http://127.0.0.1:8080)
+#   docker compose --profile lab up --build -d         -> + isolated attack lab
+#   docker compose --profile wazuh up -d               -> + Wazuh manager with QORGAN integration
 services:
   db:
     image: postgres:16-alpine
@@ -15,24 +18,83 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    networks: [soc]
-    # DB port is intentionally NOT published to the host.
+    networks: [soc]   # not published to the host
 
   backend:
     build: ./backend
     restart: unless-stopped
     env_file: .env
+    environment:
+      SAMPLE_DATA_DIR: /sample-data
+    volumes:
+      - ./sample-data:/sample-data:ro
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
+    networks: [soc, ingest]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:8080:8080"
     networks: [soc]
 
-  # frontend, wazuh and lab services are added in later modules
+  # ---------------- isolated attack lab (profile: lab) ----------------
+  lab-target:
+    profiles: [lab]
+    build:
+      context: .
+      dockerfile: lab/target/Dockerfile
+    hostname: lab-target
+    environment:
+      QORGAN_URL: http://backend:8000
+      QORGAN_API_KEY: ${INGEST_API_KEY}
+    networks:
+      lab_net:
+        ipv4_address: 172.31.250.10
+      ingest: {}
+
+  lab-attacker:
+    profiles: [lab]
+    build: ./lab/attacker
+    depends_on: [lab-target]
+    networks:
+      lab_net:
+        ipv4_address: 172.31.250.66
+    # run a scenario with: docker compose --profile lab run --rm lab-attacker bruteforce
+
+  # ---------------- Wazuh manager (profile: wazuh) ----------------
+  wazuh-manager:
+    profiles: [wazuh]
+    image: wazuh/wazuh-manager:4.14.11
+    hostname: wazuh-manager
+    ports:
+      - "127.0.0.1:1514:1514"   # agent connections (lab hosts only)
+      - "127.0.0.1:1515:1515"   # agent enrollment
+    volumes:
+      - ./lab/wazuh/custom-qorgan:/var/ossec/integrations/custom-qorgan:ro
+      - ./lab/wazuh/custom-qorgan.py:/var/ossec/integrations/custom-qorgan.py:ro
+      - wazuh_logs:/var/ossec/logs
+    networks: [ingest]
 
 volumes:
   pgdata:
+  wazuh_logs:
 
 networks:
   soc:
+  ingest:     # collectors / Wazuh -> backend
+  lab_net:    # attacker <-> target only: internal (no internet), no route to the SOC
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24

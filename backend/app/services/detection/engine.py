@@ -177,7 +177,9 @@ def _upsert_alert(db: Session, f: Finding, ev: SecurityEvent) -> tuple[Alert, bo
             existing.event_count += 1
         existing.last_seen = max(existing.last_seen, ev.timestamp)
         existing.first_seen = min(existing.first_seen, ev.timestamp)
-        existing.severity = Severity.max(existing.severity, f.severity)
+        if f.severity.rank > existing.severity.rank:  # escalation: e.g. failed attempt -> successful login
+            existing.severity = f.severity
+            existing.title = f.title[:255]
         existing.description = f.description
         return existing, False
     events = [ev]
