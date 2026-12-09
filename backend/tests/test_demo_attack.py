@@ -35,6 +35,7 @@ def test_demo_attack_creates_alerts_and_notifies(client, make_user, login, sent,
     assert any(ipaddress.ip_address(body["src_ip"]) in n for n in DOC_NETS)
     assert body["result"]["unparsed"] == 0 and body["alerts"]
     assert expected <= {a["severity"] for a in body["alerts"]}
+    assert all("username" in a and "host" in a for a in body["alerts"])
     assert len(sent) == 1 and body["src_ip"] in sent[0][1]
     logs = client.get("/api/v1/audit", headers=h).json()
     items = logs["items"] if isinstance(logs, dict) else logs

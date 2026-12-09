@@ -10,7 +10,7 @@ interface DemoResult {
   scenario: string
   src_ip: string
   result: { stored: number; alerts_created: number }
-  alerts: { id: number; rule: string; title: string; severity: Severity }[]
+  alerts: { id: number; rule: string; title: string; severity: Severity; username: string | null; host: string | null }[]
 }
 
 const SCENARIOS = [
@@ -50,7 +50,7 @@ export function DemoAttack() {
           <div>{t('Шабуыл көзі', 'Source')}: <code>{res.src_ip}</code> · {t(`${res.result.stored} оқиға · ${res.result.alerts_created} жаңа ескерту`, `${res.result.stored} events · ${res.result.alerts_created} new alerts`)}</div>
           <ul style={{ margin: '.4rem 0 0', paddingLeft: '1.2rem' }}>
             {res.alerts.map((a) => (
-              <li key={a.id}><SeverityBadge severity={a.severity} /> <Link to={`/alerts/${a.id}`}>{alertTitle(lang, { ...a, src_ip: res.src_ip, username: null, host: null })}</Link></li>
+              <li key={a.id}><SeverityBadge severity={a.severity} /> <Link to={`/alerts/${a.id}`}>{alertTitle(lang, { ...a, src_ip: res.src_ip })}</Link></li>
             ))}
           </ul>
         </div>
