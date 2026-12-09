@@ -7,11 +7,13 @@ import { SeverityBadge, StatusBadge } from '../components/Badges'
 import { Empty, ErrorBox, Loading } from '../components/States'
 import { useApi } from '../hooks/useApi'
 import { useAssignees } from '../hooks/useAssignees'
-import { fmtDate, humanize } from '../utils/format'
+import { incidentStatusLabel, sevLabel, useI18n } from '../i18n'
+import { fmtDate } from '../utils/format'
 
 export function IncidentsPage() {
   const { can } = useAuth()
   const nav = useNavigate()
+  const { lang, t } = useI18n()
   const { nameOf } = useAssignees()
   const [status, setStatus] = useState('')
   const [showNew, setShowNew] = useState(false)
@@ -30,30 +32,30 @@ export function IncidentsPage() {
   return (
     <section>
       <div className="page-head">
-        <h1>Инциденттер <small>Incident management</small></h1>
+        <h1>{t('Тергеу істері', 'Incidents')} <small>{t('Бір шабуылға қатысты ескертулерді біріктіріп тергеу', 'Incident management')}</small></h1>
         <div className="filters-row">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status filter">
-            <option value="">All statuses</option>{INCIDENT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('Күйі бойынша сүзу', 'Status filter')}>
+            <option value="">{t('Барлық күйі', 'All statuses')}</option>{INCIDENT_STATUSES.map((s) => <option key={s} value={s}>{incidentStatusLabel(lang, s)}</option>)}
           </select>
-          {can('admin', 'analyst') && <button className="btn primary" onClick={() => setShowNew(!showNew)}>+ Жаңа / New</button>}
+          {can('admin', 'analyst') && <button className="btn primary" onClick={() => setShowNew(!showNew)}>+ {t('Жаңа іс', 'New')}</button>}
         </div>
       </div>
       {showNew && (
         <form className="panel form-col" onSubmit={create}>
-          <label>Атауы / Title<input required minLength={3} maxLength={255} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
-          <label>Сипаттама / Description<textarea maxLength={10000} rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-          <label>Severity<select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })}>
-            {SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
+          <label>{t('Атауы', 'Title')}<input required minLength={3} maxLength={255} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
+          <label>{t('Сипаттама', 'Description')}<textarea maxLength={10000} rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+          <label>{t('Қауіп деңгейі', 'Severity')}<select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })}>
+            {SEVERITIES.map((s) => <option key={s} value={s}>{sevLabel(lang, s)}</option>)}</select></label>
           {err && <ErrorBox message={err} />}
-          <button className="btn primary" type="submit">Құру / Create</button>
+          <button className="btn primary" type="submit">{t('Құру', 'Create')}</button>
         </form>
       )}
       {error && <ErrorBox message={error} />}
       {loading && !data && <Loading />}
-      {data && (data.items.length === 0 ? <Empty text="Инцидент жоқ. Алерттер бетінен алерттерді таңдап инцидент құрыңыз." /> : (
+      {data && (data.items.length === 0 ? <Empty text={t('Тергеу ісі жоқ. «Ескертулер» бетінен ескертулерді белгілеп, «Тергеу ісін ашу» батырмасын басыңыз.', 'No incidents. Select alerts on the Alerts page and create one.')} /> : (
         <div className="panel table-wrap">
           <table className="table">
-            <thead><tr><th>#</th><th>Severity</th><th>Title</th><th>Status</th><th>Alerts</th><th>Assignee</th><th>Created</th></tr></thead>
+            <thead><tr><th>#</th><th>{t('Деңгей', 'Severity')}</th><th>{t('Атауы', 'Title')}</th><th>{t('Күйі', 'Status')}</th><th>{t('Ескертулер', 'Alerts')}</th><th>{t('Жауапты', 'Assignee')}</th><th>{t('Ашылған уақыты', 'Created')}</th></tr></thead>
             <tbody>{data.items.map((i) => (
               <tr key={i.id}>
                 <td>{i.id}</td><td><SeverityBadge severity={i.severity} /></td>
@@ -65,7 +67,7 @@ export function IncidentsPage() {
           </table>
         </div>
       ))}
-      <p className="muted small">Lifecycle: {INCIDENT_STATUSES.map(humanize).join(' → ')}</p>
+      <p className="muted small">{t('Істің кезеңдері', 'Lifecycle')}: {INCIDENT_STATUSES.map((s) => incidentStatusLabel(lang, s)).join(' → ')}</p>
     </section>
   )
 }

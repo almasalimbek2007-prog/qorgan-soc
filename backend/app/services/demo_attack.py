@@ -67,4 +67,4 @@ def run(db: Session, scenario: Scenario, ip: str | None = None, now: datetime | 
 
     alerts = db.scalars(select(Alert).where(Alert.src_ip == ip).order_by(Alert.id)).all()
     return {"scenario": scenario.value, "src_ip": ip, "result": result.model_dump(),
-            "alerts": [{"id": a.id, "title": a.title, "severity": a.severity.value} for a in alerts]}
+            "alerts": [{"id": a.id, "rule": a.rule, "title": a.title, "severity": a.severity.value} for a in alerts]}

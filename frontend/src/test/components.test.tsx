@@ -16,7 +16,7 @@ afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear() })
 describe('SeverityBadge', () => {
   it('shows a text label, not color alone', () => {
     render(<SeverityBadge severity="critical" />)
-    expect(screen.getByText('critical')).toHaveClass('sev-critical')
+    expect(screen.getByText('Өте қауіпті')).toHaveClass('sev-critical')
   })
 })
 
@@ -35,7 +35,7 @@ describe('TimelineChart', () => {
     const data = [0, 1, 2].map((i) => ({ bucket: `2026-12-08T0${i}:00:00Z`, count: i * 5, failures: i }))
     const { container } = render(<TimelineChart data={data} />)
     expect(container.querySelectorAll('path')).toHaveLength(2)
-    expect(screen.getByText(/show as table/i)).toBeInTheDocument()
+    expect(screen.getByText(/кесте түрінде/i)).toBeInTheDocument()
   })
 })
 
@@ -44,11 +44,11 @@ describe('LoginPage', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ detail: 'Invalid username or password' }), { status: 401 }))
     render(<MemoryRouter><AuthProvider><LoginPage /></AuthProvider></MemoryRouter>)
-    await userEvent.type(screen.getByLabelText(/username/i), 'admin')
-    await userEvent.type(screen.getByLabelText(/password/i), 'wrong-pass')
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.type(screen.getByLabelText(/пайдаланушы аты/i), 'admin')
+    await userEvent.type(screen.getByLabelText(/құпиясөз/i), 'wrong-pass')
+    await userEvent.click(screen.getByRole('button', { name: /^кіру$/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid username or password')
-    expect(screen.getByLabelText(/password/i)).toHaveValue('')
+    expect(screen.getByLabelText(/құпиясөз/i)).toHaveValue('')
   })
 })
 
@@ -59,5 +59,28 @@ describe('TelegramSettings', () => {
       { token_configured: false, enabled: false, chat_id: null, min_severity: 'high', public_url: '' }), { status: 200 }))
     render(<TelegramSettings />)
     expect(await screen.findByText('TELEGRAM_BOT_TOKEN')).toBeInTheDocument()
+  })
+})
+
+describe('i18n', () => {
+  it('switches the interface to English and remembers it', async () => {
+    const { I18nProvider } = await import('../i18n')
+    const { LangSwitch } = await import('../components/LangSwitch')
+    localStorage.removeItem('qorgan.lang')
+    render(<I18nProvider><LangSwitch /><SeverityBadge severity="high" /></I18nProvider>)
+    expect(screen.getByText('Қауіпті')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'ENG' }))
+    expect(screen.getByText('High')).toBeInTheDocument()
+    expect(localStorage.getItem('qorgan.lang')).toBe('en')
+    localStorage.removeItem('qorgan.lang')
+  })
+
+  it('builds plain Kazakh alert titles from alert fields', async () => {
+    const { alertTitle, recommendation } = await import('../i18n')
+    const a = { rule: 'BRUTE_FORCE_SUCCESS', title: 'Successful login after brute-force from 1.2.3.4', src_ip: '1.2.3.4', username: 'root', host: 'h' }
+    expect(alertTitle('kk', a)).toBe('1.2.3.4 құпиясөзді теріп, жүйеге кіріп кетті')
+    expect(alertTitle('en', a)).toBe(a.title)
+    expect(alertTitle('kk', { ...a, rule: 'UNKNOWN' })).toBe(a.title)
+    expect(recommendation('kk', '3 critical alert(s) are still open — triage them first.')).toMatch(/^3 өте қауіпті/)
   })
 })

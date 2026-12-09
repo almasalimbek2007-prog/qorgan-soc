@@ -83,7 +83,7 @@ def send_test(db: Session = Depends(get_db), admin: User = Depends(require_admin
         raise HTTPException(422, "Set a chat_id first")
     try:
         notify.send_message(row.telegram_chat_id, "✅ <b>QORǴAN SOC</b>: Telegram ескертулері жұмыс істейді.\n"
-                            "Test notification — alerts will arrive here.")
+                            "Қауіп табылғанда хабарлама осы чатқа келеді.")
     except notify.TelegramError as e:
         raise HTTPException(502, str(e)) from None
     audit(db, admin, "notifications.telegram.test")

@@ -71,28 +71,61 @@ def get_settings_row(db: Session) -> NotificationSettings:
     return row
 
 
+SEV_KK = {Severity.critical: "ӨТЕ ҚАУІПТІ", Severity.high: "ҚАУІПТІ", Severity.medium: "ОРТАША", Severity.low: "ТӨМЕН"}
+
+# Plain-Kazakh alert titles (same wording as the web UI) and a one-line "what to do".
+RULE_KK: dict[str, tuple[str, str]] = {
+    "BRUTE_FORCE": ("{ip} мекенжайынан құпиясөзді жаппай теру",
+                    "IP-ді бұғаттаңыз, құпиясөздерді күшейтіңіз."),
+    "BRUTE_FORCE_SUCCESS": ("{ip} құпиясөзді теріп, жүйеге кіріп кетті",
+                            "Құпиясөзді дереу ауыстырыңыз, IP-ді бұғаттаңыз, серверді тексеріңіз."),
+    "PASSWORD_SPRAY": ("{ip} көп аккаунтқа кіріп көрді", "IP-ді бұғаттаңыз, барлық құпиясөздерді тексеріңіз."),
+    "ACCOUNT_TARGETED": ("«{user}» аккаунтына әр жерден шабуыл ({host})", "Аккаунт құпиясөзін ауыстырып, MFA қосыңыз."),
+    "OFF_HOURS_LOGIN": ("«{user}» түнгі уақытта кірді", "Аккаунт иесінен растаңыз."),
+    "NEW_SOURCE_LOGIN": ("«{user}» жаңа сыртқы IP-ден кірді: {ip}", "Өзіңіз болмасаңыз, құпиясөзді ауыстырыңыз."),
+    "WATCHLIST_IP": ("Қара тізімдегі {ip} мекенжайынан кіру", "IP шынымен бұғатталғанын тексеріңіз."),
+    "LOG_CLEARED": ("{host}: қауіпсіздік журналы өшірілді", "Компьютерді бұзылған деп санап, тексеріңіз."),
+    "PRIV_GROUP_CHANGE": ("{host}: пайдаланушы әкімшілер тобына қосылды", "Бұл өзгерісті кім жасағанын тексеріңіз."),
+    "ACCOUNT_CREATED": ("{host}: жаңа аккаунт ашылды", "Аккаунт рұқсатпен ашылғанын тексеріңіз."),
+    "SERVICE_INSTALLED": ("{host}: жаңа қызмет орнатылды", "Қызметті кім орнатқанын тексеріңіз."),
+}
+
+
+def kk_title(a: Alert) -> tuple[str, str]:
+    """(title, advice) in Kazakh; falls back to the English title for unknown rules."""
+    if a.rule not in RULE_KK:
+        return a.title, ""
+    title, todo = RULE_KK[a.rule]
+    return title.format(ip=a.src_ip or "?", user=a.username or "?", host=a.host or "?"), todo
+
+
 def format_alerts(alerts: list[Alert], escalated_ids: set[int] = frozenset()) -> str:
+    """One Telegram message (HTML) in plain Kazakh. Every value is escaped: attackers control usernames/hosts."""
     e = html.escape
     base = get_settings().public_url.rstrip("/")
     worst = Severity.max(*(a.severity for a in alerts))
-    lines = [f"{SEV_ICON[worst]} <b>QORǴAN SOC · {len(alerts)} new alert{'s' if len(alerts) > 1 else ''}</b>"]
+    lines = [f"{SEV_ICON[worst]} <b>QORǴAN SOC · {len(alerts)} жаңа ескерту</b>"]
     for a in sorted(alerts, key=lambda x: -x.severity.rank)[:MAX_LISTED]:
-        tag = " ⬆ escalated" if a.id in escalated_ids else ""
+        title, todo = kk_title(a)
+        tag = " ⬆ күшейді" if a.id in escalated_ids else ""
         lines.append("")
-        lines.append(f"{SEV_ICON[a.severity]} <b>{e(a.severity.value.upper())}</b>{tag} — {e(a.title)}")
-        details = [f"Rule: {e(a.rule)}" + (f" ({e(a.mitre_technique)})" if a.mitre_technique else "")]
+        lines.append(f"{SEV_ICON[a.severity]} <b>{SEV_KK[a.severity]}</b>{tag} — {e(title)}")
+        details = []
         if a.host:
-            details.append(f"Host: {e(a.host)}")
+            details.append(f"Компьютер: {e(a.host)}")
         if a.username:
-            details.append(f"User: {e(a.username)}")
+            details.append(f"Аккаунт: {e(a.username)}")
         if a.src_ip:
             details.append(f"IP: <code>{e(str(a.src_ip))}</code>")
-        details.append(f"Events: {a.event_count}")
+        details.append(f"Оқиға саны: {a.event_count}")
         lines.append(" · ".join(details))
+        if todo:
+            lines.append(f"👉 {e(todo)}")
+        lines.append(f"<i>{e(a.rule)}" + (f" · MITRE {e(a.mitre_technique)}" if a.mitre_technique else "") + "</i>")
         if base:
-            lines.append(f'<a href="{e(base)}/alerts/{a.id}">Open alert #{a.id}</a>')
+            lines.append(f'<a href="{e(base)}/alerts/{a.id}">Ескертуді ашу #{a.id}</a>')
     if len(alerts) > MAX_LISTED:
-        lines.append(f"\n…and {len(alerts) - MAX_LISTED} more")
+        lines.append(f"\n…және тағы {len(alerts) - MAX_LISTED} ескерту")
     return "\n".join(lines)[:4000]  # Telegram limit is 4096
 
 

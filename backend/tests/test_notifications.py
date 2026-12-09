@@ -52,7 +52,7 @@ def test_high_alert_sends_one_batched_message(client, make_user, login, sent):
     assert len(sent) == 1  # one message for the whole batch
     chat, text = sent[0]
     assert chat == "-100123"
-    assert "CRITICAL" in text and "BRUTE_FORCE_SUCCESS" in text
+    assert "ӨТЕ ҚАУІПТІ" in text and "BRUTE_FORCE_SUCCESS" in text and "кіріп кетті" in text
     assert "https://soc.example.com/alerts/" in text
 
 
@@ -75,7 +75,7 @@ def test_escalation_notifies(client, make_user, login, db, sent):
     client.post("/api/v1/ingest/events", json=[ev("login_failure", 0, ip="192.0.2.9", user="aliya")], headers=h)
     assert sent == []  # medium
     client.post("/api/v1/ingest/events", json=[ev("login_success", 1, ip="192.0.2.9", user="aliya")], headers=h)
-    assert len(sent) == 1 and "escalated" in sent[0][1]
+    assert len(sent) == 1 and "күшейді" in sent[0][1]
 
 
 def test_attacker_text_is_escaped(client, make_user, login, sent):

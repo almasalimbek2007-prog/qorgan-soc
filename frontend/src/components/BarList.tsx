@@ -1,4 +1,5 @@
 import type { CountItem } from '../api/types'
+import { useI18n } from '../i18n'
 
 interface Props {
   items: CountItem[]
@@ -10,8 +11,9 @@ interface Props {
 
 /** Horizontal bar list: one series, value printed beside each bar, hover tooltip, optional click-through. */
 export function BarList({ items, onSelect, colorFor, label = (k) => k, ariaLabel }: Props) {
+  const { t } = useI18n()
   const max = Math.max(1, ...items.map((i) => i.count))
-  if (!items.length) return <div className="state muted">No data</div>
+  if (!items.length) return <div className="state muted">{t('Деректер жоқ', 'No data')}</div>
   return (
     <ul className="barlist" aria-label={ariaLabel}>
       {items.map((it) => {

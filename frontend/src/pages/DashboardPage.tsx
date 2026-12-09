@@ -8,26 +8,28 @@ import { StatTile } from '../components/StatTile'
 import { ErrorBox, Loading } from '../components/States'
 import { TimelineChart } from '../components/TimelineChart'
 import { useApi } from '../hooks/useApi'
-import { fmtDate, fmtNum, humanize } from '../utils/format'
+import { alertTitle, osLabel, ruleName, sevLabel, useI18n } from '../i18n'
+import { fmtDate, fmtNum } from '../utils/format'
 
-const RANGES = [{ h: 24, label: '24 сағ' }, { h: 72, label: '3 күн' }, { h: 168, label: '7 күн' }, { h: 720, label: '30 күн' }]
+const RANGES = [{ h: 24, kk: '24 сағ', en: '24h' }, { h: 72, kk: '3 күн', en: '3d' }, { h: 168, kk: '7 күн', en: '7d' }, { h: 720, kk: '30 күн', en: '30d' }]
 
 export function DashboardPage() {
   const [hours, setHours] = useState(72)
   const nav = useNavigate()
+  const { lang, t } = useI18n()
   const { data, error, loading, reload } = useApi(() => api.get<DashboardSummary>('/dashboard/summary', { hours }), [hours])
 
   return (
     <section>
       <div className="page-head">
-        <h1>Басқару тақтасы <small>Dashboard</small></h1>
+        <h1>{t('Басты бет', 'Dashboard')} <small>{t('Соңғы кезеңдегі жалпы жағдай', 'Security overview')}</small></h1>
         <div className="filters-row">
-          <div className="segmented" role="group" aria-label="Time range">
+          <div className="segmented" role="group" aria-label={t('Кезең', 'Time range')}>
             {RANGES.map((r) => (
-              <button key={r.h} className={hours === r.h ? 'on' : ''} onClick={() => setHours(r.h)}>{r.label}</button>
+              <button key={r.h} className={hours === r.h ? 'on' : ''} onClick={() => setHours(r.h)}>{t(r.kk, r.en)}</button>
             ))}
           </div>
-          <button className="btn" onClick={reload}>↻</button>
+          <button className="btn" onClick={reload} title={t('Жаңарту', 'Refresh')}>↻</button>
         </div>
       </div>
       {error && <ErrorBox message={error} />}
@@ -35,61 +37,61 @@ export function DashboardPage() {
       {data && (
         <>
           <div className="tiles">
-            <StatTile label="Оқиғалар / Events" value={fmtNum(data.events_total)} hint={`last ${hours}h`} />
-            <StatTile label="Сәтсіз кіру / Failed logins" value={fmtNum(data.login_failures)} hint={`${fmtNum(data.login_successes)} successful`} />
-            <StatTile label="Ашық алерттер / Open alerts" value={fmtNum(data.open_alerts)}
-              hint={`${data.open_alerts_by_severity.critical} critical · ${data.open_alerts_by_severity.high} high`}
+            <StatTile label={t('Барлық оқиғалар', 'Events')} value={fmtNum(data.events_total)} hint={t(`соңғы ${hours} сағатта`, `last ${hours}h`)} />
+            <StatTile label={t('Сәтсіз кірулер (қате құпиясөз)', 'Failed logins')} value={fmtNum(data.login_failures)} hint={t(`${fmtNum(data.login_successes)} сәтті кіру`, `${fmtNum(data.login_successes)} successful`)} />
+            <StatTile label={t('Жабылмаған ескертулер', 'Open alerts')} value={fmtNum(data.open_alerts)}
+              hint={`${data.open_alerts_by_severity.critical} ${sevLabel(lang, 'critical').toLowerCase()} · ${data.open_alerts_by_severity.high} ${sevLabel(lang, 'high').toLowerCase()}`}
               tone={data.open_alerts_by_severity.critical ? 'critical' : undefined} />
-            <StatTile label="Ашық инциденттер / Incidents" value={fmtNum(data.open_incidents)} />
+            <StatTile label={t('Ашық тергеу істері', 'Open incidents')} value={fmtNum(data.open_incidents)} />
           </div>
 
           <div className="grid-2">
             <div className="panel span-2">
-              <h2>Оқиғалар динамикасы <small>Events over time</small></h2>
+              <h2>{t('Уақыт бойынша оқиғалар', 'Events over time')}</h2>
               <TimelineChart data={data.timeline} daily={hours > 72} />
             </div>
             <div className="panel">
-              <h2>Ашық алерттер деңгейі <small>Open alerts by severity</small></h2>
-              <BarList ariaLabel="Open alerts by severity"
+              <h2>{t('Жабылмаған ескертулер — қауіп деңгейі', 'Open alerts by severity')}</h2>
+              <BarList ariaLabel={t('Ескертулер деңгейі', 'Open alerts by severity')}
                 items={SEVERITIES.map((s) => ({ key: s, count: data.open_alerts_by_severity[s] }))}
-                colorFor={(k) => `var(--sev-${k})`} label={(k) => k[0].toUpperCase() + k.slice(1)}
+                colorFor={(k) => `var(--sev-${k})`} label={(k) => sevLabel(lang, k as Severity)}
                 onSelect={(k) => nav(`/alerts?severity=${k}&status=new&status=acknowledged&status=in_progress`)} />
             </div>
             <div className="panel">
-              <h2>Оқиғалар деңгейі <small>Events by severity</small></h2>
-              <BarList ariaLabel="Events by severity"
+              <h2>{t('Оқиғалар — қауіп деңгейі', 'Events by severity')}</h2>
+              <BarList ariaLabel={t('Оқиғалар деңгейі', 'Events by severity')}
                 items={SEVERITIES.map((s) => ({ key: s, count: data.events_by_severity[s as Severity] }))}
-                colorFor={(k) => `var(--sev-${k})`} label={(k) => k[0].toUpperCase() + k.slice(1)}
+                colorFor={(k) => `var(--sev-${k})`} label={(k) => sevLabel(lang, k as Severity)}
                 onSelect={(k) => nav(`/events?severity=${k}`)} />
             </div>
             <div className="panel">
-              <h2>Шабуылдаушы IP <small>Top failed-login sources</small></h2>
-              <BarList ariaLabel="Top source IPs" items={data.top_source_ips} onSelect={(ip) => nav(`/investigate?ip=${ip}`)} />
+              <h2>{t('Ең көп қате кірген IP мекенжайлар', 'Top failed-login sources')}</h2>
+              <BarList ariaLabel={t('Шабуыл көздері', 'Top source IPs')} items={data.top_source_ips} onSelect={(ip) => nav(`/investigate?ip=${ip}`)} />
             </div>
             <div className="panel">
-              <h2>Нысана аккаунттар <small>Most targeted accounts</small></h2>
-              <BarList ariaLabel="Top targeted users" items={data.top_targeted_users}
+              <h2>{t('Ең көп шабуыл жасалған аккаунттар', 'Most targeted accounts')}</h2>
+              <BarList ariaLabel={t('Нысана аккаунттар', 'Top targeted users')} items={data.top_targeted_users}
                 onSelect={(u) => nav(`/events?username=${encodeURIComponent(u)}&event_type=login_failure`)} />
             </div>
             <div className="panel">
-              <h2>Іске қосылған ережелер <small>Detection rules fired</small></h2>
-              <BarList ariaLabel="Rules" items={data.top_rules} label={humanize} onSelect={(r) => nav(`/alerts?rule=${r}`)} />
+              <h2>{t('Қауіп түрлері (қай ереже іске қосылды)', 'Detection rules fired')}</h2>
+              <BarList ariaLabel={t('Ережелер', 'Rules')} items={data.top_rules} label={(r) => ruleName(lang, r)} onSelect={(r) => nav(`/alerts?rule=${r}`)} />
             </div>
             <div className="panel">
-              <h2>ОЖ бойынша <small>Events by OS</small></h2>
-              <BarList ariaLabel="Events by OS" items={Object.entries(data.events_by_os).map(([key, count]) => ({ key, count }))}
+              <h2>{t('Операциялық жүйе бойынша', 'Events by OS')}</h2>
+              <BarList ariaLabel={t('Операциялық жүйе', 'Events by OS')} label={(o) => osLabel(lang, o)} items={Object.entries(data.events_by_os).map(([key, count]) => ({ key, count }))}
                 onSelect={(o) => nav(`/events?os_type=${o}`)} />
             </div>
             <div className="panel span-2">
-              <h2>Соңғы алерттер <small>Latest alerts</small></h2>
+              <h2>{t('Соңғы ескертулер', 'Latest alerts')}</h2>
               <div className="table-wrap">
                 <table className="table">
-                  <thead><tr><th>Severity</th><th>Alert</th><th>Source</th><th>Events</th><th>Last seen</th><th>Status</th></tr></thead>
+                  <thead><tr><th>{t('Деңгей', 'Severity')}</th><th>{t('Ескерту', 'Alert')}</th><th>{t('Қайдан', 'Source')}</th><th>{t('Оқиға саны', 'Events')}</th><th>{t('Соңғы рет', 'Last seen')}</th><th>{t('Күйі', 'Status')}</th></tr></thead>
                   <tbody>
                     {data.latest_alerts.map((a) => (
                       <tr key={a.id}>
                         <td><SeverityBadge severity={a.severity} /></td>
-                        <td><Link to={`/alerts/${a.id}`}>{a.title}</Link></td>
+                        <td><Link to={`/alerts/${a.id}`}>{alertTitle(lang, a)}</Link></td>
                         <td>{a.src_ip ? <Link to={`/investigate?ip=${a.src_ip}`}>{a.src_ip}</Link> : a.host}</td>
                         <td>{a.event_count}</td>
                         <td>{fmtDate(a.last_seen)}</td>

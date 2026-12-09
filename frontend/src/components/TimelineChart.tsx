@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { TimeBucket } from '../api/types'
+import { useI18n } from '../i18n'
 import { fmtShortTime } from '../utils/format'
 
-const SERIES = [
-  { key: 'count' as const, name: 'All events', color: 'var(--series-1)' },
-  { key: 'failures' as const, name: 'Failed logins', color: 'var(--series-2)' },
+const SERIES_DEF = [
+  { key: 'count' as const, kk: 'Барлық оқиғалар', en: 'All events', color: 'var(--series-1)' },
+  { key: 'failures' as const, kk: 'Сәтсіз кірулер', en: 'Failed logins', color: 'var(--series-2)' },
 ]
 
 const H = 220
@@ -19,6 +20,8 @@ function niceMax(v: number): number {
 
 /** Two-series line chart (same unit: event counts) with crosshair tooltip and a table view. */
 export function TimelineChart({ data, daily = false }: { data: TimeBucket[]; daily?: boolean }) {
+  const { t } = useI18n()
+  const SERIES = SERIES_DEF.map((s) => ({ ...s, name: t(s.kk, s.en) }))
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(600)
   const [hover, setHover] = useState<number | null>(null)
@@ -59,7 +62,7 @@ export function TimelineChart({ data, daily = false }: { data: TimeBucket[]; dai
         ))}
       </div>
       <div className="chart-plot">
-        <svg width={width} height={H} role="img" aria-label="Events over time: all events and failed logins">
+        <svg width={width} height={H} role="img" aria-label={t('Уақыт бойынша оқиғалар', 'Events over time: all events and failed logins')}>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} className="grid" />
@@ -96,9 +99,9 @@ export function TimelineChart({ data, daily = false }: { data: TimeBucket[]; dai
         )}
       </div>
       <details className="table-view">
-        <summary>Кесте түрінде / Show as table</summary>
+        <summary>{t('Кесте түрінде көрсету', 'Show as table')}</summary>
         <table className="table compact">
-          <thead><tr><th>Time</th><th>All events</th><th>Failed logins</th></tr></thead>
+          <thead><tr><th>{t('Уақыт', 'Time')}</th><th>{SERIES[0].name}</th><th>{SERIES[1].name}</th></tr></thead>
           <tbody>{data.filter((d) => d.count).map((d) => (
             <tr key={d.bucket}><td>{fmtShortTime(d.bucket, true)}</td><td>{d.count}</td><td>{d.failures}</td></tr>
           ))}</tbody>

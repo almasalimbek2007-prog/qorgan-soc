@@ -1,3 +1,11 @@
-export const Loading = () => <div className="state" role="status">Жүктелуде… / Loading…</div>
+import { useI18n } from '../i18n'
+
+export function Loading() {
+  const { t } = useI18n()
+  return <div className="state" role="status">{t('Жүктелуде…', 'Loading…')}</div>
+}
 export const ErrorBox = ({ message }: { message: string }) => <div className="state error" role="alert">⚠ {message}</div>
-export const Empty = ({ text = 'Деректер жоқ / No data' }: { text?: string }) => <div className="state muted">{text}</div>
+export function Empty({ text }: { text?: string }) {
+  const { t } = useI18n()
+  return <div className="state muted">{text ?? t('Деректер жоқ', 'No data')}</div>
+}
