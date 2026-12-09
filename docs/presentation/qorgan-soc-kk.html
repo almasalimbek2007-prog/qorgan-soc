@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>QORǴAN SOC — жоба презентациясы</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --bg:#121417; --panel:#1b1f24; --line:#2c323a; --text:#eef1f4; --muted:#9aa4af;
+          --accent:#338ced; --orange:#e76624; --crit:#e5484d; --high:#f0883e; --med:#f5c542; --ok:#3fb950; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:#000; }
+  body { font-family: Inter, "DejaVu Sans", sans-serif; color:var(--text); }
+  .slide { width:1280px; height:720px; padding:56px 72px 48px; background:var(--bg); position:relative;
+           overflow:hidden; page-break-after:always; break-after:page; display:flex; flex-direction:column; }
+  .slide:last-child { page-break-after:auto; break-after:auto; }
+  .slide::before { content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--accent); }
+  .num { position:absolute; right:40px; bottom:24px; color:var(--muted); font-size:15px; }
+  .brand { position:absolute; left:72px; bottom:24px; color:var(--muted); font-size:15px; letter-spacing:.06em; }
+  .brand b { color:var(--accent); }
+  .kicker { color:var(--accent); font-weight:600; font-size:19px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; }
+  h1 { font-size:50px; line-height:1.12; margin:0 0 34px; font-weight:700; }
+  h2 { font-size:27px; margin:0 0 12px; }
+  p, li { font-size:27px; line-height:1.42; }
+  ul { margin:0; padding-left:30px; } li { margin:10px 0; }
+  .muted { color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:start; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px 28px; }
+  .card p, .card li { font-size:23px; margin:6px 0; }
+  .big { font-size:64px; font-weight:700; color:var(--accent); line-height:1; }
+  .shot { border:1px solid var(--line); border-radius:10px; width:100%; height:100%; object-fit:cover; object-position:top left; display:block; }
+  .shotwrap { flex:1; min-height:0; }
+  table { border-collapse:collapse; width:100%; font-size:21px; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:16px; text-transform:uppercase; letter-spacing:.04em; }
+  .sev { display:inline-block; padding:3px 12px; border-radius:999px; font-size:17px; font-weight:600; border:1px solid; white-space:nowrap; }
+  .crit { color:var(--crit); border-color:var(--crit); } .high { color:var(--high); border-color:var(--high); }
+  .med { color:var(--med); border-color:var(--med); }
+  code { font-family:"DejaVu Sans Mono", monospace; font-size:.9em; color:#c9d1d9; }
+  /* title */
+  .title { justify-content:center; background:radial-gradient(circle at 78% 45%, #1d3a5f 0, #121417 60%); }
+  .title h1 { font-size:64px; margin-bottom:12px; } .title h1 span { color:var(--accent); }
+  .title .sub { font-size:26px; color:#c9d1d9; max-width:760px; }
+  .title .meta { margin-top:48px; font-size:19px; color:var(--muted); line-height:1.8; }
+  .title img { position:absolute; right:110px; top:190px; width:300px; opacity:.95; }
+  /* architecture */
+  .flow { display:flex; align-items:stretch; gap:14px; margin-top:6px; }
+  .flow .card { flex:1; text-align:center; padding:16px 12px; }
+  .flow .card h2 { font-size:23px; } .flow .card p { font-size:19px; color:var(--muted); }
+  .arrow { align-self:center; color:var(--accent); font-size:30px; }
+  .tg { background:#17212b; border-radius:14px; padding:20px 22px; font-size:18px; line-height:1.5; border:1px solid #24303d; }
+  .tg a { color:#6ab2f2; text-decoration:none; }
+  .step { display:flex; gap:20px; align-items:center; margin:16px 0; }
+  .step .n { flex:none; width:46px; height:46px; border-radius:50%; background:var(--accent); color:#fff; font-weight:700;
+             display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .step p { margin:4px 0; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <img src="../../frontend/public/shield.svg" alt="">
+  <div class="kicker">Ақпараттық қауіпсіздік · оқу жобасы</div>
+  <h1>QORǴAN <span>SOC</span></h1>
+  <div class="sub">Компьютерлер мен серверлерді бақылап, шабуылдарды автоматты түрде анықтайтын
+    қауіпсіздік мониторингі платформасы</div>
+  <div class="meta">Орындаған: ____________________ · 2-курс<br>Жетекші: ____________________<br>2026</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Мәселе</div>
+  <h1>Шабуыл болып жатқанын көбіне ешкім байқамайды</h1>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>Интернетке шыққан әр серверге күн сайын <b>құпиясөзді теру</b> әрекеттері жасалады.</li>
+        <li>Кішкентай ұйымдарда (кеңсе, клиника, дүкен) <b>қауіпсіздік маманы жоқ</b>.</li>
+        <li>Журналдар (логтар) жазылады, бірақ оларды <b>ешкім оқымайды</b>.</li>
+        <li>Үлкен SOC жүйелері қымбат әрі күрделі.</li>
+      </ul>
+    </div>
+    <div class="card" style="align-self:start">
+      <h2>Жобаның идеясы</h2>
+      <p>Журналдарды бір жерге жинап, қауіпті әрекетті <b>өзі тауып</b>, түсінікті тілмен түсіндіріп,
+        <b>телефонға бірден хабарлайтын</b> жеңіл жүйе жасау.</p>
+    </div>
+  </div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Мақсат пен міндеттер</div>
+  <h1>Не істеу керек болды</h1>
+  <div class="grid2">
+    <div class="card">
+      <h2>Мақсаты</h2>
+      <p>Windows және Linux жүйелерінің журналдарын жинап, шабуылдарды анықтайтын, ескерту беретін
+        және тергеуге көмектесетін веб-платформа құру.</p>
+    </div>
+    <div>
+      <ul>
+        <li>Журнал жинау: Windows, Linux, Wazuh</li>
+        <li>Шабуылды анықтау ережелері</li>
+        <li>Қауіп деңгейлері: өте қауіпті → төмен</li>
+        <li>Ескертулер, тергеу істері, IP тексеру</li>
+        <li>Іздеу, сүзу, есептер</li>
+        <li>Қауіпсіз кіру және рөлдер</li>
+        <li>Telegram арқылы хабарлау</li>
+      </ul>
+    </div>
+  </div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Негізгі ұғым</div>
+  <h1>SOC деген не?</h1>
+  <p style="max-width:1120px;margin-top:0"><b>SOC</b> (Security Operations Center) — ұйымның компьютерлерін күні-түні бақылап,
+    шабуылды тауып, оған жауап беретін <b>қауіпсіздік орталығы</b>. Үйдегі күзет жүйесі сияқты:</p>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><div class="big">1</div><h2 style="margin-top:12px">Бақылайды</h2><p>Барлық компьютерлердің кіру журналдарын жинайды</p></div>
+    <div class="card"><div class="big">2</div><h2 style="margin-top:12px">Анықтайды</h2><p>Ережелер бойынша қауіпті әрекетті табады</p></div>
+    <div class="card"><div class="big">3</div><h2 style="margin-top:12px">Хабарлайды</h2><p>Ескерту жасап, маманға бірден жеткізеді</p></div>
+  </div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">Архитектура</div>
+  <h1>Жүйе қалай құрылған</h1>
+  <div class="flow">
+    <div class="card"><h2>Дереккөздер</h2><p>Windows Security log<br>Linux auth.log<br>Wazuh</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h2>Коллекторлар</h2><p>PowerShell, Python<br>API кілтімен жібереді</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h2>Backend</h2><p>FastAPI<br>парсерлер → қалыпқа келтіру<br>→ анықтау ережелері</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h2>PostgreSQL</h2><p>оқиғалар, ескертулер,<br>істер, аудит журналы</p></div>
+  </div>
+  <div class="grid2" style="margin-top:24px; flex:none">
+    <div class="card"><h2>Веб-интерфейс</h2><p>React + TypeScript: басты бет, ескертулер, тергеу, есептер, әкімшілік. Қазақша / English.</p></div>
+    <div class="card"><h2>Telegram бот</h2><p>Қауіпті ескертулер бір хабарламаға жиналып, бірнеше секундта телефонға келеді.</p></div>
+  </div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">Технологиялар</div>
+  <h1>Қолданылған құралдар</h1>
+  <table>
+    <tr><th style="width:24%">Бөлік</th><th>Технология</th><th style="width:38%">Неге</th></tr>
+    <tr><td>Backend</td><td>Python, FastAPI, SQLAlchemy, Alembic</td><td class="muted">жылдам, енгізілген деректерді тексереді</td></tr>
+    <tr><td>Дерекқор</td><td>PostgreSQL (INET/CIDR, JSONB)</td><td class="muted">IP және желілер бойынша іздеу</td></tr>
+    <tr><td>Frontend</td><td>React 19, TypeScript, Vite</td><td class="muted">заманауи, телефонда да жұмыс істейді</td></tr>
+    <tr><td>Журнал жинау</td><td>PowerShell, Python коллектор, Wazuh</td><td class="muted">Windows және Linux</td></tr>
+    <tr><td>Хабарлау</td><td>Telegram Bot API</td><td class="muted">ескерту бірден телефонға келеді</td></tr>
+    <tr><td>Іске қосу</td><td>Docker Compose, Render, GitHub Actions</td><td class="muted">бір командамен іске қосылады</td></tr>
+    <tr><td>Тестілеу</td><td>pytest, vitest, Playwright</td><td class="muted">әр модуль автоматты тексеріледі</td></tr>
+  </table>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">Анықтау ережелері</div>
+  <h1>Жүйе қандай шабуылдарды табады</h1>
+  <table>
+    <tr><th>Ереже</th><th>Қашан іске қосылады</th><th>Деңгей</th><th>MITRE</th></tr>
+    <tr><td>Құпиясөзді жаппай теру</td><td>бір IP-ден 5 минутта 10+ қате кіру</td><td><span class="sev high">Қауіпті</span></td><td>T1110</td></tr>
+    <tr><td>Теріп кіріп кету</td><td>көп қатеден кейін сол IP-ден сәтті кіру</td><td><span class="sev crit">Өте қауіпті</span></td><td>T1110</td></tr>
+    <tr><td>Password spraying</td><td>бір IP 10 минутта 5+ түрлі аккаунтқа</td><td><span class="sev high">Қауіпті</span></td><td>T1110.003</td></tr>
+    <tr><td>Журнал өшірілді</td><td>Windows қауіпсіздік журналы тазаланды</td><td><span class="sev crit">Өте қауіпті</span></td><td>T1070.001</td></tr>
+    <tr><td>Әкімшілер тобына қосу</td><td>пайдаланушыға әкімші құқығы берілді</td><td><span class="sev high">Қауіпті</span></td><td>T1098</td></tr>
+    <tr><td>Қара тізімдегі IP</td><td>белгілі қауіпті мекенжайдан кіру</td><td><span class="sev high">Қауіпті</span></td><td>T1078</td></tr>
+    <tr><td>Түнгі / жаңа жерден кіру</td><td>00:00–06:00 немесе бұрын болмаған сыртқы IP</td><td><span class="sev med">Орташа</span></td><td>T1078</td></tr>
+  </table>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">Интерфейс</div>
+  <h1>Басты бет: жағдай бір көзқараста</h1>
+  <div class="shotwrap"><img class="shot" src="../screenshots/dashboard-kk.png" alt="Басты бет"></div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">Интерфейс</div>
+  <h1>Ескерту: «Не болды?» және «Не істеу керек?»</h1>
+  <div class="shotwrap"><img class="shot" src="../screenshots/alert-detail-kk.png" alt="Ескерту беті"></div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">Хабарлау және демо</div>
+  <h1>Шабуыл → бірнеше секундта телефонда</h1>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:start">
+    <div>
+      <img class="shot" style="height:auto" src="../screenshots/attack-demo.png" alt="Демо шабуыл">
+      <p class="muted" style="font-size:20px;margin:16px 0 0">«Шабуылды көрсету» батырмасы тек жалған журнал жазбаларын жасайды:
+        ешбір нақты компьютерге тимейді, IP мекенжайлар оқуға арналған (RFC 5737). Хабарлама сайттың тілімен
+        бірге қазақша немесе ағылшынша келеді.</p>
+    </div>
+    <div class="tg">
+      <div class="muted" style="font-size:15px;margin-bottom:10px">Telegram хабарламасының үлгісі</div>
+      🔴 <b>QORǴAN SOC · 3 жаңа ескерту</b><br><br>
+      🔴 <b>ӨТЕ ҚАУІПТІ</b> — 203.0.113.66 құпиясөзді теріп, жүйеге кіріп кетті<br>
+      Компьютер: demo-linux-01 · Аккаунт: root · Оқиға саны: 13<br>
+      👉 Құпиясөзді дереу ауыстырыңыз, IP-ді бұғаттаңыз, серверді тексеріңіз.<br>
+      <a>Ескертуді ашу #26</a><br><br>
+      🟠 <b>ҚАУІПТІ</b> — 203.0.113.66 мекенжайынан құпиясөзді жаппай теру<br>…
+    </div>
+  </div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">10</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">Қауіпсіздік</div>
+  <h1>Қорғау жүйесінің өзі де қорғалған</h1>
+  <div class="grid2">
+    <ul>
+      <li>Құпиясөздер <b>argon2id</b> арқылы шифрланып сақталады</li>
+      <li>Кіру <b>JWT</b> токенімен, 5 қате әрекеттен кейін аккаунт бұғатталады</li>
+      <li><b>Рөлдер:</b> әкімші, талдаушы, бақылаушы</li>
+      <li>Барлық әрекет <b>аудит журналына</b> жазылады</li>
+    </ul>
+    <ul>
+      <li>Енгізілген деректердің бәрі тексеріледі (Pydantic)</li>
+      <li>Құпиялар кодта емес, тек ортада сақталады</li>
+      <li>Қауіпсіздік тақырыптары: CSP, X-Frame-Options</li>
+      <li>Шабуылшы мәтіні Telegram мен CSV-де залалсыздандырылады</li>
+    </ul>
+  </div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">11</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">Тестілеу</div>
+  <h1>Жүйе қалай тексерілді</h1>
+  <div class="grid3">
+    <div class="card"><div class="big">81</div><p>backend автотесті: кіру, рөлдер, парсерлер, ережелер, Telegram</p></div>
+    <div class="card"><div class="big">12</div><p>frontend тесті: компоненттер, тіл ауыстыру</p></div>
+    <div class="card"><div class="big">160</div><p>бір мезеттегі сұрау жүктеме тестінде 1 секундта өңделді</p></div>
+  </div>
+  <ul style="margin-top:22px">
+    <li>Әр өзгерісте GitHub Actions тестерді өзі іске қосады</li>
+    <li>Шабуылдар тек оқшауланған <b>зертханада</b> сыналды (Docker желісі 172.31.250.0/24)</li>
+    <li>Табылған нақты ақау: жаппай жаңарту сайтты тоқтатты → себебі анықталып, түзетілді</li>
+  </ul>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">12</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="kicker">Тікелей демонстрация</div>
+  <h1>Комиссия алдында көрсету жоспары</h1>
+  <div class="step"><div class="n">1</div><p>Сайтқа кіру, басты бетті және қазақша / ағылшынша ауысуды көрсету</p></div>
+  <div class="step"><div class="n">2</div><p>Әкімшілік → «Шабуылды бастау» (SSH brute-force)</p></div>
+  <div class="step"><div class="n">3</div><p>Telegram-ға хабарлама келгенін телефоннан көрсету</p></div>
+  <div class="step"><div class="n">4</div><p>Ескертуді ашу: «Не болды?», MITRE, байланысты журнал жазбалары</p></div>
+  <div class="step"><div class="n">5</div><p>IP тексеру → қара тізімге қосу → тергеу ісін ашу → есеп құру</p></div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">13</div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="kicker">Нәтиже және болашақ</div>
+  <h1>Не жасалды және ары қарай</h1>
+  <div class="grid2">
+    <div class="card">
+      <h2>Нәтиже</h2>
+      <ul>
+        <li>Толық жұмыс істейтін SOC платформасы</li>
+        <li>Интернетте қолжетімді (Render)</li>
+        <li>7+ анықтау ережесі, MITRE ATT&amp;CK</li>
+        <li>Telegram ескертулері, 2 тіл</li>
+        <li>Әр модульге қазақша түсіндірме</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Жоспар</h2>
+      <ul>
+        <li>Нақты Windows / Linux серверлерді қосу</li>
+        <li>Бірнеше ұйымға бөлек жұмыс (multi-tenant)</li>
+        <li>Орыс тілі, қазақша PDF есеп</li>
+        <li>Жаңа ережелер: зиянды процесс, DNS</li>
+        <li>Кішкентай бизнеске пилот</li>
+      </ul>
+    </div>
+  </div>
+  <div class="brand">QORǴAN <b>SOC</b></div><div class="num">14</div>
+</section>
+
+<!-- 15 -->
+<section class="slide title">
+  <img src="../../frontend/public/shield.svg" alt="">
+  <div class="kicker">Назарларыңызға рахмет!</div>
+  <h1>Сұрақтарыңыз <span>бар ма?</span></h1>
+  <div class="sub">Жоба: <b>qorgan-soc.onrender.com</b><br>Код: github.com/almasalimbek2007-prog/qorgan-soc</div>
+</section>
+
+</body>
+</html>
