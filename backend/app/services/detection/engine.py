@@ -7,6 +7,7 @@ is ONE alert with event_count=500, not 500 alerts.
 Time windows are relative to the event's own timestamp, so historical logs are evaluated correctly.
 """
 import ipaddress
+import re
 from dataclasses import dataclass
 from datetime import timedelta
 from zoneinfo import ZoneInfo
@@ -42,6 +43,14 @@ def _count(db: Session, *where) -> int:
 INTERNAL_NETS = [ipaddress.ip_network(n) for n in
                  ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "fc00::/7", "fe80::/10", "::1/128")]
 IP_KEYED_RULES = {"BRUTE_FORCE", "PASSWORD_SPRAY"}
+
+
+SYSTEM_ACCOUNT_RE = re.compile(r"^(SYSTEM|LOCAL SERVICE|NETWORK SERVICE|ANONYMOUS LOGON|DWM-\d+|UMFD-\d+)$", re.I)
+
+
+def is_system_account(username: str | None) -> bool:
+    """Windows' own service/machine logons (SYSTEM, DWM-1, LAPTOP$ ...) happen all day and night."""
+    return not username or bool(SYSTEM_ACCOUNT_RE.match(username)) or username.endswith("$")
 
 
 def is_internal(ip: str) -> bool:
@@ -117,7 +126,7 @@ def evaluate(db: Session, ev: SecurityEvent, s: Settings) -> list[Finding]:
                      SecurityEvent.timestamp.between(ts - bf_win * 2, ts))))
 
         local = ts.astimezone(ZoneInfo(s.timezone))
-        if s.off_hours_start <= local.hour < s.off_hours_end:
+        if s.off_hours_start <= local.hour < s.off_hours_end and not is_system_account(ev.username):
             out.append(Finding(
                 "OFF_HOURS_LOGIN", f"Off-hours login by '{ev.username}'",
                 f"Successful login at {local:%H:%M} ({s.timezone}) on {ev.host}"

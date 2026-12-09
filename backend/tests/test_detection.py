@@ -120,3 +120,9 @@ def test_platform_login_bruteforce_detected(client, db, make_user):
     db.expire_all()
     evs = list(db.scalars(select(SecurityEvent).where(SecurityEvent.source == "qorgan-auth")))
     assert len(evs) == 3 and all(e.event_type.value == "login_failure" for e in evs)
+
+
+def test_off_hours_ignores_windows_system_accounts(db):
+    from app.services.detection.engine import is_system_account
+    assert is_system_account("SYSTEM") and is_system_account("DWM-1") and is_system_account("LAPTOP-7$")
+    assert is_system_account(None) and not is_system_account("aigerim") and not is_system_account("Administrator")
