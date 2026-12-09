@@ -27,6 +27,7 @@ def test_spa_served_with_fallback_and_no_traversal(tmp_path, monkeypatch):
         assert "TOP SECRET" not in client.get("/..%2Fsecret.txt").text
         assert "TOP SECRET" not in client.get("/assets/../../secret.txt").text
         assert client.get("/api/v1/nope").status_code == 404
+        assert client.head("/").status_code == 200  # uptime monitors use HEAD
         assert client.get("/api/v1/health").json()["status"] == "ok"
     finally:
         monkeypatch.setattr(get_settings(), "static_dir", "")

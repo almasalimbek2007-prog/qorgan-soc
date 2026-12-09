@@ -54,7 +54,7 @@ def create_app() -> FastAPI:
     if static and (static / "index.html").is_file():
         root = static.resolve()
 
-        @app.get("/{path:path}", include_in_schema=False)
+        @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)  # HEAD: uptime monitors
         def spa(path: str) -> FileResponse:
             """Serve the React build; unknown paths fall back to index.html (client-side routing)."""
             if path.startswith("api/"):
