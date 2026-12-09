@@ -5,7 +5,7 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import (alerts, analytics, audit, auth, events, health, incidents, ingest, notifications, users,
+from app.api.routes import (alerts, analytics, audit, auth, demo, events, health, incidents, ingest, notifications, users,
                             watchlist)
 from app.core.config import get_settings
 
@@ -46,7 +46,7 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix="/api/v1")
     api.include_router(health.router)
     api.include_router(auth.router)
-    for module in (users, ingest, events, alerts, incidents, analytics, watchlist, audit, notifications):
+    for module in (users, ingest, events, alerts, incidents, analytics, watchlist, audit, notifications, demo):
         api.include_router(module.router)
     app.include_router(api)
 
