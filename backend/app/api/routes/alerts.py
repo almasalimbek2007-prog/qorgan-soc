@@ -10,7 +10,7 @@ from app.db.session import get_db
 from app.models.alert import Alert
 from app.models.enums import AlertStatus, Severity
 from app.models.user import User
-from app.schemas.alert import AlertDetail, AlertOut, AlertUpdate
+from app.schemas.alert import AlertBulkUpdate, AlertDetail, AlertOut, AlertUpdate
 from app.schemas.common import Page
 from app.services import case_service
 from app.services.search_service import AlertFilter, search_alerts
@@ -44,6 +44,14 @@ def get_alert(alert_id: int, db: Session = Depends(get_db)):
     if alert is None:
         raise HTTPException(404, "Alert not found")
     return alert
+
+
+@router.post("/bulk-status")
+def bulk_status(body: AlertBulkUpdate, db: Session = Depends(get_db), user: User = Depends(require_analyst)):
+    try:
+        return {"updated": case_service.bulk_update_status(db, body.ids, body.status, user)}
+    except case_service.CaseError as e:
+        raise HTTPException(422, str(e)) from None
 
 
 @router.patch("/{alert_id}", response_model=AlertOut)

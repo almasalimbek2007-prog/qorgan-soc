@@ -74,3 +74,18 @@ def test_audit_trail(client, make_user, login):
     client.patch(f"/api/v1/alerts/{aid}", json={"status": "resolved"}, headers=h)
     actions = [a["action"] for a in client.get("/api/v1/audit", headers=h).json()]
     assert "alert.update" in actions and "auth.login" in actions
+
+
+def test_bulk_status_one_request(client, make_user, login):
+    h, hv = _setup(client, make_user, login)
+    ids = [a["id"] for a in client.get("/api/v1/alerts", headers=hv).json()["items"]]
+    assert len(ids) >= 2
+    url = "/api/v1/alerts/bulk-status"
+    assert client.post(url, json={"ids": ids, "status": "resolved"}, headers=hv).status_code == 403
+    assert client.post(url, json={"ids": [], "status": "resolved"}, headers=h).status_code == 422
+    assert client.post(url, json={"ids": ids, "status": "bogus"}, headers=h).status_code == 422
+    assert client.post(url, json={"ids": [*ids, 999999], "status": "resolved"}, headers=h).status_code == 422
+    r = client.post(url, json={"ids": ids + ids, "status": "false_positive"}, headers=h)
+    assert r.status_code == 200 and r.json() == {"updated": len(ids)}
+    items = client.get("/api/v1/alerts", headers=hv).json()["items"]
+    assert {a["status"] for a in items} == {"false_positive"}

@@ -42,7 +42,7 @@ export function AlertsPage() {
   async function bulk(newStatus: string) {
     setMsg(null)
     try {
-      await Promise.all(checked.map((id) => api.patch(`/alerts/${id}`, { status: newStatus })))
+      await api.post('/alerts/bulk-status', { ids: checked, status: newStatus })  // one request, not one per alert
       setChecked([])
       reload()
     } catch (e) { setMsg((e as Error).message) }

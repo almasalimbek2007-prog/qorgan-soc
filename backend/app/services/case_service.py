@@ -36,6 +36,16 @@ def update_alert(db: Session, alert: Alert, data: AlertUpdate, actor: User) -> A
     return alert
 
 
+def bulk_update_status(db: Session, ids: list[int], status, actor: User) -> int:
+    alerts = _load_alerts(db, sorted(set(ids)))
+    for a in alerts:
+        a.status = status
+    audit(db, actor, "alert.bulk_update", f"{len(alerts)} alerts",
+          {"status": str(status.value), "ids": [a.id for a in alerts][:100]})
+    db.commit()
+    return len(alerts)
+
+
 def _load_alerts(db: Session, ids: list[int]) -> list[Alert]:
     if not ids:
         return []

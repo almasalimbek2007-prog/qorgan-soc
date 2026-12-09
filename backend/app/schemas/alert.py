@@ -50,6 +50,14 @@ class AlertUpdate(BaseModel):
     severity: Severity | None = None
 
 
+class AlertBulkUpdate(BaseModel):
+    """Change the status of many alerts in ONE request (the UI used to send one request per alert)."""
+    model_config = ConfigDict(extra="forbid")
+
+    ids: list[int] = Field(min_length=1, max_length=500)
+    status: AlertStatus
+
+
 class NoteIn(BaseModel):
     body: str = Field(min_length=1, max_length=5000)
 
