@@ -67,7 +67,7 @@ describe('i18n', () => {
     const { I18nProvider } = await import('../i18n')
     const { LangSwitch } = await import('../components/LangSwitch')
     localStorage.removeItem('qorgan.lang')
-    render(<I18nProvider><LangSwitch /><SeverityBadge severity="high" /></I18nProvider>)
+    render(<I18nProvider><AuthProvider><LangSwitch /><SeverityBadge severity="high" /></AuthProvider></I18nProvider>)
     expect(screen.getByText('Қауіпті')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'ENG' }))
     expect(screen.getByText('High')).toBeInTheDocument()

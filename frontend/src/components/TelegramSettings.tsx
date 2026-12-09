@@ -4,7 +4,7 @@ import { SEVERITIES, type Severity } from '../api/types'
 import { sevLabel, useI18n } from '../i18n'
 import { ErrorBox } from './States'
 
-interface Settings { token_configured: boolean; enabled: boolean; chat_id: string | null; min_severity: Severity; public_url: string }
+interface Settings { token_configured: boolean; enabled: boolean; chat_id: string | null; min_severity: Severity; language: 'kk' | 'en'; public_url: string }
 interface Chat { chat_id: string; title: string; type: string }
 
 export function TelegramSettings() {
@@ -14,7 +14,8 @@ export function TelegramSettings() {
   const [msg, setMsg] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
 
-  useEffect(() => { api.get<Settings>('/notifications/telegram').then(setS).catch((e) => setErr(e.message)) }, [])
+  // Refetch when the UI language changes: an admin's switch also changes the Telegram language.
+  useEffect(() => { api.get<Settings>('/notifications/telegram').then(setS).catch((e) => setErr(e.message)) }, [lang])
 
   async function run(fn: () => Promise<unknown>, ok?: string) {
     setErr(null); setMsg(null)
@@ -59,7 +60,7 @@ export function TelegramSettings() {
             <button className="btn primary" onClick={() => save({ enabled: true })}>{s.enabled ? t('Сақтау', 'Save') : t('Қосу', 'Enable')}</button>
             {s.enabled && <button className="btn" onClick={() => save({ enabled: false })}>{t('Өшіру', 'Disable')}</button>}
             <button className="btn" disabled={!s.enabled} onClick={() => run(() => api.post('/notifications/telegram/test'), t('Тест хабарлама жіберілді ✅', 'Test message sent ✅'))}>{t('Тест жіберу', 'Send test')}</button>
-            <span className="muted small">{t('Күйі', 'Status')}: {s.enabled ? `${t('қосулы', 'on')} → ${s.chat_id}` : t('өшірулі', 'off')}</span>
+            <span className="muted small">{t('Хабарлама тілі', 'Message language')}: <b>{s.language === 'en' ? 'English' : 'Қазақша'}</b> {t('(сайттың тілімен бірге ауысады)', '(follows the site language)')} · {t('Күйі', 'Status')}: {s.enabled ? `${t('қосулы', 'on')} → ${s.chat_id}` : t('өшірулі', 'off')}</span>
           </div>
         </>
       )}

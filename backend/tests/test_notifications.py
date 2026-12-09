@@ -132,3 +132,26 @@ def test_token_never_in_error_message(monkeypatch):
     with pytest.raises(notify.TelegramError) as exc:
         notify.telegram_api("getMe")
     assert "SECRET" not in str(exc.value)
+
+
+def test_message_language_follows_admin_choice(client, make_user, login, sent):
+    h = _admin(client, make_user, login)
+    assert _enable(client, h)["language"] == "kk"  # default
+    make_user("ana", UserRole.analyst)
+    assert client.put("/api/v1/notifications/telegram/language", json={"language": "en"},
+                      headers=login("ana")).status_code == 403
+    assert client.put("/api/v1/notifications/telegram/language", json={"language": "ru"}, headers=h).status_code == 422
+
+    r = client.put("/api/v1/notifications/telegram/language", json={"language": "en"}, headers=h)
+    assert r.status_code == 200 and r.json()["language"] == "en"
+    client.post("/api/v1/ingest/events", json=failures(15) + [ev("login_success", 2)], headers=h)
+    text = sent[-1][1]
+    assert "CRITICAL" in text and "Successful login after brute-force" in text and "ӨТЕ ҚАУІПТІ" not in text
+    client.post("/api/v1/notifications/telegram/test", headers=h)
+    assert "are working" in sent[-1][1]
+
+    client.put("/api/v1/notifications/telegram/language", json={"language": "kk"}, headers=h)
+    client.post("/api/v1/notifications/telegram/test", headers=h)
+    assert "жұмыс істейді" in sent[-1][1]
+    actions = [a["action"] for a in client.get("/api/v1/audit", headers=h).json()]
+    assert actions.count("notifications.telegram.language") == 2

@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
@@ -18,6 +20,7 @@ class TelegramSettingsOut(BaseModel):
     enabled: bool
     chat_id: str | None
     min_severity: Severity
+    language: Literal['kk', 'en']
     public_url: str
 
 
@@ -27,6 +30,12 @@ class TelegramSettingsIn(BaseModel):
     enabled: bool
     chat_id: str | None = Field(default=None, pattern=r"^-?\d{1,20}$|^@[A-Za-z0-9_]{5,32}$")
     min_severity: Severity = Severity.high
+
+
+class LanguageIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language: Literal['kk', 'en']
 
 
 class ChatOut(BaseModel):
@@ -39,7 +48,8 @@ def _out(db: Session) -> TelegramSettingsOut:
     row = notify.get_settings_row(db)
     s = get_settings()
     return TelegramSettingsOut(token_configured=bool(s.telegram_bot_token), enabled=row.telegram_enabled,
-                               chat_id=row.telegram_chat_id, min_severity=row.min_severity, public_url=s.public_url)
+                               chat_id=row.telegram_chat_id, min_severity=row.min_severity,
+                               language=row.language if row.language in ('kk', 'en') else 'kk', public_url=s.public_url)
 
 
 @router.get("", response_model=TelegramSettingsOut, dependencies=[Depends(require_admin)])
@@ -55,6 +65,17 @@ def put_telegram(body: TelegramSettingsIn, db: Session = Depends(get_db), admin:
     row.telegram_enabled, row.telegram_chat_id, row.min_severity = body.enabled, body.chat_id, body.min_severity
     audit(db, admin, "notifications.telegram.update", details=body.model_dump(mode="json"))
     db.commit()
+    return _out(db)
+
+
+@router.put("/language", response_model=TelegramSettingsOut)
+def put_language(body: LanguageIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """Called when an admin switches the UI language: Telegram messages follow it."""
+    row = notify.get_settings_row(db)
+    if row.language != body.language:
+        row.language = body.language
+        audit(db, admin, "notifications.telegram.language", details={"language": body.language})
+        db.commit()
     return _out(db)
 
 
@@ -82,8 +103,7 @@ def send_test(db: Session = Depends(get_db), admin: User = Depends(require_admin
     if not row.telegram_chat_id:
         raise HTTPException(422, "Set a chat_id first")
     try:
-        notify.send_message(row.telegram_chat_id, "✅ <b>QORǴAN SOC</b>: Telegram ескертулері жұмыс істейді.\n"
-                            "Қауіп табылғанда хабарлама осы чатқа келеді.")
+        notify.send_message(row.telegram_chat_id, notify.TEST_MESSAGE.get(row.language, notify.TEST_MESSAGE["kk"]))
     except notify.TelegramError as e:
         raise HTTPException(502, str(e)) from None
     audit(db, admin, "notifications.telegram.test")

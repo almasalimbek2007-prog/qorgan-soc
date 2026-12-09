@@ -99,33 +99,47 @@ def kk_title(a: Alert) -> tuple[str, str]:
     return title.format(ip=a.src_ip or "?", user=a.username or "?", host=a.host or "?"), todo
 
 
-def format_alerts(alerts: list[Alert], escalated_ids: set[int] = frozenset()) -> str:
-    """One Telegram message (HTML) in plain Kazakh. Every value is escaped: attackers control usernames/hosts."""
-    e = html.escape
+TEXT = {
+    "kk": {"head": "{n} жаңа ескерту", "up": " ⬆ күшейді", "host": "Компьютер", "user": "Аккаунт",
+           "events": "Оқиға саны", "open": "Ескертуді ашу", "more": "…және тағы {n} ескерту"},
+    "en": {"head": "{n} new alert(s)", "up": " ⬆ escalated", "host": "Host", "user": "User",
+           "events": "Events", "open": "Open alert", "more": "…and {n} more"},
+}
+TEST_MESSAGE = {
+    "kk": "✅ <b>QORǴAN SOC</b>: Telegram ескертулері жұмыс істейді.\nҚауіп табылғанда хабарлама осы чатқа келеді.",
+    "en": "✅ <b>QORǴAN SOC</b>: Telegram notifications are working.\nAlerts will arrive in this chat.",
+}
+
+
+def format_alerts(alerts: list[Alert], escalated_ids: set[int] = frozenset(), lang: str = "kk") -> str:
+    """One Telegram message (HTML) in Kazakh or English. Every value is escaped: attackers control usernames/hosts."""
+    lang = lang if lang in TEXT else "kk"
+    tx, e = TEXT[lang], html.escape
     base = get_settings().public_url.rstrip("/")
     worst = Severity.max(*(a.severity for a in alerts))
-    lines = [f"{SEV_ICON[worst]} <b>QORǴAN SOC · {len(alerts)} жаңа ескерту</b>"]
+    lines = [f"{SEV_ICON[worst]} <b>QORǴAN SOC · {tx['head'].format(n=len(alerts))}</b>"]
     for a in sorted(alerts, key=lambda x: -x.severity.rank)[:MAX_LISTED]:
-        title, todo = kk_title(a)
-        tag = " ⬆ күшейді" if a.id in escalated_ids else ""
+        title, todo = kk_title(a) if lang == "kk" else (a.title, "")
+        sev = SEV_KK[a.severity] if lang == "kk" else a.severity.value.upper()
+        tag = tx["up"] if a.id in escalated_ids else ""
         lines.append("")
-        lines.append(f"{SEV_ICON[a.severity]} <b>{SEV_KK[a.severity]}</b>{tag} — {e(title)}")
+        lines.append(f"{SEV_ICON[a.severity]} <b>{sev}</b>{tag} — {e(title)}")
         details = []
         if a.host:
-            details.append(f"Компьютер: {e(a.host)}")
+            details.append(f"{tx['host']}: {e(a.host)}")
         if a.username:
-            details.append(f"Аккаунт: {e(a.username)}")
+            details.append(f"{tx['user']}: {e(a.username)}")
         if a.src_ip:
             details.append(f"IP: <code>{e(str(a.src_ip))}</code>")
-        details.append(f"Оқиға саны: {a.event_count}")
+        details.append(f"{tx['events']}: {a.event_count}")
         lines.append(" · ".join(details))
         if todo:
             lines.append(f"👉 {e(todo)}")
         lines.append(f"<i>{e(a.rule)}" + (f" · MITRE {e(a.mitre_technique)}" if a.mitre_technique else "") + "</i>")
         if base:
-            lines.append(f'<a href="{e(base)}/alerts/{a.id}">Ескертуді ашу #{a.id}</a>')
+            lines.append(f'<a href="{e(base)}/alerts/{a.id}">{tx["open"]} #{a.id}</a>')
     if len(alerts) > MAX_LISTED:
-        lines.append(f"\n…және тағы {len(alerts) - MAX_LISTED} ескерту")
+        lines.append("\n" + tx["more"].format(n=len(alerts) - MAX_LISTED))
     return "\n".join(lines)[:4000]  # Telegram limit is 4096
 
 
@@ -139,7 +153,7 @@ def notify_alerts(db: Session, created: list[Alert], escalated: list[Alert]) -> 
     selected = [a for a in [*created, *escalated] if a.severity.rank >= cfg.min_severity.rank]
     if not selected:
         return False
-    text = format_alerts(selected, {a.id for a in escalated})
+    text = format_alerts(selected, {a.id for a in escalated}, cfg.language)
     chat_id = cfg.telegram_chat_id
 
     def job() -> None:
